@@ -1,0 +1,8 @@
+<library path="stepper_hardware">
+  <class name="stepper_hardware/DummyHardware"
+         type="stepper_hardware::DummyHardware"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>Dummy stepper met lineaire velocity-trajectory</description>
+  </class>
+  <!-- per nieuwe plugin een extra <class> -->
+</library>

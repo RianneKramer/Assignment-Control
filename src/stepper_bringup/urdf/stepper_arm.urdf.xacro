@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="stepper_arm">
+
+<!-- Meest minimale URDF nodig voor de control manager met 1 joint-->
+  <!-- wissel hier tussen dummy en later de Phidget-plugins -->
+  <xacro:arg name="hw_plugin" default="stepper_hardware/DummyHardware"/>
+  <xacro:arg name="speed" default="1.0"/>
+
+  <link name="base_link"/>
+  <link name="arm_link"/>
+
+  <joint name="joint1" type="revolute">
+    <parent link="base_link"/>
+    <child link="arm_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14" upper="3.14" effort="1.0" velocity="2.0"/>
+  </joint>
+
+  <ros2_control name="StepperSystem" type="system">
+    <hardware>
+      <plugin>$(arg hw_plugin)</plugin>
+      <param name="speed">$(arg speed)</param>
+    </hardware>
+    <joint name="joint1">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+</robot>
