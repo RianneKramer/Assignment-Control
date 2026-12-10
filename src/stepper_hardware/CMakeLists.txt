@@ -12,14 +12,28 @@ find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
 
+find_path(PHIDGET22_INCLUDE_DIR NAMES phidget22.h)
+find_library(PHIDGET22_LIBRARY NAMES phidget22)
+if(NOT PHIDGET22_INCLUDE_DIR OR NOT PHIDGET22_LIBRARY)
+  message(FATAL_ERROR "Phidget22 niet gevonden. Installeer de Phidget22 development files.")
+endif()
+
 add_library(stepper_hardware SHARED
   src/dummy_hardware.cpp
-  # hier later: src/phidget_position_hardware.cpp, enz.
+  src/stepper_channel.cpp 
 )
+
+add_executable(open_channel_test src/open_channel_test.cpp)
+target_link_libraries(open_channel_test stepper_hardware)
+install(TARGETS open_channel_test DESTINATION lib/${PROJECT_NAME})
+
 target_compile_features(stepper_hardware PUBLIC cxx_std_17)
 target_include_directories(stepper_hardware PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  $<INSTALL_INTERFACE:include>)
+  $<INSTALL_INTERFACE:include>
+  ${PHIDGET22_INCLUDE_DIR})
+
+target_link_libraries(stepper_hardware PUBLIC ${PHIDGET22_LIBRARY})
 ament_target_dependencies(stepper_hardware PUBLIC
   hardware_interface pluginlib rclcpp rclcpp_lifecycle)
 
