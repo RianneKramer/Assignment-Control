@@ -41,6 +41,7 @@ void StepperChannel::openChannel(const PhidgetParams & params)
     ensureHealthy();
 }
 
+//close() wordt hier in beiden gevallen aangeroepen, door de constructor of deconstructor
 StepperChannel::StepperChannel(const PhidgetParams & params){
     try{
         check(PhidgetStepper_create(&ch_), "create");
@@ -55,6 +56,7 @@ StepperChannel::~StepperChannel(){
     close();
 }
 
+//configure zoals bij practicum uitgelegd
 void StepperChannel::configure(const PhidgetParams & params){
     params_ = params;
     check(PhidgetStepper_setEngaged(ch_, 0), "disengage");
@@ -82,6 +84,7 @@ void StepperChannel::enableFailsafe(int ms)
   check(PhidgetStepper_enableFailsafe(ch_, ms), "failsafe");
 }
 
+//is niet nodig
 // bool StepperChannel::fault() const
 // {
 //   return fault_.load();
@@ -113,6 +116,7 @@ bool StepperChannel::isMoving() const{
   return moving != 0;
 }
 
+//Wordt geswitcht naar position modus
 void StepperChannel::setPositionMode()
 {
   if (isMoving()) {
@@ -129,6 +133,7 @@ void StepperChannel::setPositionMode()
   check(PhidgetStepper_setEngaged(ch_, 1), "engage");
 }
 
+// geswitcht naar velocity modus, eerst snelheid op 0 voor modus wissel (practicum)
 void StepperChannel::setVelocityMode()
 {
   if (isMoving()) {

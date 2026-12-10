@@ -12,12 +12,14 @@ using Clock = std::chrono::steady_clock;
 int main()
 {
   try {
+    //params aanmaken 
     PhidgetParams params;
+
+    //channel aanmaken
     StepperChannel ch{params};
     std::cout << "Kanaal geopend.\n";
 
     ch.configure(params);
-
     const double target = 5.0;
     ch.setTargetPosition(target);
 
@@ -30,6 +32,8 @@ int main()
 
       const bool done = !moving && std::abs(pos - target) <= params.rescale;
       stable = done ? stable + 1 : 0;
+      
+      //3 checks zoals practicum 
       if (stable >= 3) {
         std::cout << "Doel bereikt: " << pos << "\n";
         return 0;
