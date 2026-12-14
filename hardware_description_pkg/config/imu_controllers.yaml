@@ -1,0 +1,11 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 10  # Hz, ESP32 sends one sample every 500 ms (2 Hz)
+
+    imu_broadcaster:
+      type: imu_control_pkg/ImuBroadcaster
+
+imu_broadcaster:
+  ros__parameters:
+    sensor_name: imu_sensor
+    frame_id: imu_link

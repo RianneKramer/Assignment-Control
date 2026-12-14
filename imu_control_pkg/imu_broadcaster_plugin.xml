@@ -1,0 +1,8 @@
+<library path="imu_broadcaster">
+  <class
+      name="imu_control_pkg/ImuBroadcaster"
+      type="imucontrol::ImuBroadcaster"
+      base_class_type="controller_interface::ControllerInterface">
+    <description>Broadcaster for the IMU data of the IMU hardware plugin</description>
+  </class>
+</library>

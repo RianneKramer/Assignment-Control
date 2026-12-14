@@ -1,0 +1,125 @@
+#include "imu_control_pkg/ImuBroadcaster.hpp"
+
+#include <array>
+#include <cmath>
+#include <cstddef>
+#include <exception>
+
+#include "pluginlib/class_list_macros.hpp"
+
+namespace imucontrol {
+
+namespace {
+
+constexpr auto sensor_name_parameter = "sensor_name";
+constexpr auto frame_id_parameter = "frame_id";
+constexpr auto default_sensor_name = "imu_sensor";
+constexpr auto default_frame_id = "imu_link";
+constexpr auto topic_name = "~/imu";
+constexpr double unknown_covariance = -1.0;  // marker defined by sensor_msgs/Imu
+
+constexpr std::size_t angular_velocity_index = 0;
+constexpr std::size_t linear_acceleration_index = 3;
+constexpr std::size_t timestamp_index = 6;
+
+// Must match the interfaces exported by the IMU hardware plugin.
+constexpr std::array<const char *, 7> interface_names = {
+    "angular_velocity.x", "angular_velocity.y", "angular_velocity.z",
+    "linear_acceleration.x", "linear_acceleration.y", "linear_acceleration.z",
+    "timestamp"};
+
+} // namespace
+
+controller_interface::CallbackReturn ImuBroadcaster::on_init() {
+    try {
+        auto_declare<std::string>(sensor_name_parameter, default_sensor_name);
+        auto_declare<std::string>(frame_id_parameter, default_frame_id);
+    } catch (const std::exception & error) {
+        RCLCPP_ERROR(get_node()->get_logger(), "Cannot declare parameters: %s", error.what());
+        return controller_interface::CallbackReturn::ERROR;
+    }
+    return controller_interface::CallbackReturn::SUCCESS;
+}
+
+controller_interface::InterfaceConfiguration ImuBroadcaster::command_interface_configuration()
+    const {
+    return {controller_interface::interface_configuration_type::NONE, {}};
+}
+
+controller_interface::InterfaceConfiguration ImuBroadcaster::state_interface_configuration()
+    const {
+    controller_interface::InterfaceConfiguration configuration;
+    configuration.type = controller_interface::interface_configuration_type::INDIVIDUAL;
+    for (const auto * interface_name : interface_names) {
+        configuration.names.push_back(sensor_name_ + "/" + interface_name);
+    }
+    return configuration;
+}
+
+controller_interface::CallbackReturn ImuBroadcaster::on_configure(
+    const rclcpp_lifecycle::State & /*previous_state*/) {
+    sensor_name_ = get_node()->get_parameter(sensor_name_parameter).as_string();
+    frame_id_ = get_node()->get_parameter(frame_id_parameter).as_string();
+
+    publisher_ = get_node()->create_publisher<sensor_msgs::msg::Imu>(
+        topic_name, rclcpp::SystemDefaultsQoS());
+    realtime_publisher_ =
+        std::make_shared<realtime_tools::RealtimePublisher<sensor_msgs::msg::Imu>>(publisher_);
+
+    // No orientation (the MPU6050 gives raw values only) and no known covariances.
+    auto & message = realtime_publisher_->msg_;
+    message.header.frame_id = frame_id_;
+    message.orientation_covariance[0] = unknown_covariance;
+    message.angular_velocity_covariance[0] = unknown_covariance;
+    message.linear_acceleration_covariance[0] = unknown_covariance;
+
+    RCLCPP_INFO(get_node()->get_logger(), "Broadcasting sensor '%s' as frame '%s'",
+                sensor_name_.c_str(), frame_id_.c_str());
+    return controller_interface::CallbackReturn::SUCCESS;
+}
+
+controller_interface::CallbackReturn ImuBroadcaster::on_activate(
+    const rclcpp_lifecycle::State & /*previous_state*/) {
+    has_time_offset_ = false;
+    last_esp32_time_s_ = -1.0;
+    return controller_interface::CallbackReturn::SUCCESS;
+}
+
+// ROS time = (ROS time at the first sample) + (ESP32 time - ESP32 time of the first sample).
+rclcpp::Time ImuBroadcaster::to_ros_time(const rclcpp::Time & now, double esp32_time_s) {
+    if (!has_time_offset_) {
+        first_ros_time_ = now;
+        first_esp32_time_s_ = esp32_time_s;
+        has_time_offset_ = true;
+    }
+    return first_ros_time_ + rclcpp::Duration::from_seconds(esp32_time_s - first_esp32_time_s_);
+}
+
+controller_interface::return_type ImuBroadcaster::update(
+    const rclcpp::Time & time, const rclcpp::Duration & /*period*/) {
+    const double esp32_time_s = state_interfaces_[timestamp_index].get_value();
+    // The hardware plugin repeats the last sample while no new line arrives: publish only new ones.
+    if (std::isnan(esp32_time_s) || esp32_time_s == last_esp32_time_s_) {
+        return controller_interface::return_type::OK;
+    }
+    last_esp32_time_s_ = esp32_time_s;
+
+    if (realtime_publisher_ && realtime_publisher_->trylock()) {
+        auto & message = realtime_publisher_->msg_;
+        message.header.stamp = to_ros_time(time, esp32_time_s);
+        message.angular_velocity.x = state_interfaces_[angular_velocity_index].get_value();
+        message.angular_velocity.y = state_interfaces_[angular_velocity_index + 1].get_value();
+        message.angular_velocity.z = state_interfaces_[angular_velocity_index + 2].get_value();
+        message.linear_acceleration.x = state_interfaces_[linear_acceleration_index].get_value();
+        message.linear_acceleration.y =
+            state_interfaces_[linear_acceleration_index + 1].get_value();
+        message.linear_acceleration.z =
+            state_interfaces_[linear_acceleration_index + 2].get_value();
+        realtime_publisher_->unlockAndPublish();
+    }
+    return controller_interface::return_type::OK;
+}
+
+} // namespace imucontrol
+
+PLUGINLIB_EXPORT_CLASS(imucontrol::ImuBroadcaster, controller_interface::ControllerInterface)

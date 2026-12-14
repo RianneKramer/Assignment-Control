@@ -1,0 +1,8 @@
+<library path="imu_hardware_interface">
+  <class
+      name="imu_hardware_interface_pkg/ImuHardwareInterface"
+      type="imuhardware::ImuHardwareInterface"
+      base_class_type="hardware_interface::SensorInterface">
+    <description>Hardware plugin for an MPU6050 IMU connected through an ESP32</description>
+  </class>
+</library>
