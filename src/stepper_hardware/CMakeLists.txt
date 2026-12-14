@@ -21,6 +21,7 @@ endif()
 add_library(stepper_hardware SHARED
   src/dummy_hardware.cpp
   src/stepper_channel.cpp 
+  src/phidget_position_hardware.cpp
 )
 
 add_executable(open_channel_test src/open_channel_test.cpp)

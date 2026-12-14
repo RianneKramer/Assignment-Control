@@ -8,7 +8,7 @@
   </node>
 
   <node pkg="controller_manager" exec="ros2_control_node" output="both">
-    <param from="$(find-pkg-share stepper_bringup)/config/controllers_dummy.yaml"/>
+    <param from="$(find-pkg-share stepper_bringup)/config/controllers.yaml"/>
     <remap from="~/robot_description" to="/robot_description"/>
   </node>
 

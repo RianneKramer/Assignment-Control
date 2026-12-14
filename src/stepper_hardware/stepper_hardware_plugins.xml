@@ -4,5 +4,9 @@
          base_class_type="hardware_interface::SystemInterface">
     <description>Dummy stepper met lineaire velocity-trajectory</description>
   </class>
-  <!-- per nieuwe plugin een extra <class> -->
+  <class name="stepper_hardware/PhidgetPositionHardware"
+       type="stepper_hardware::PhidgetPositionHardware"
+       base_class_type="hardware_interface::SystemInterface">
+  <description>Stepper via Phidget positie-regeling</description>
+</class>
 </library>
