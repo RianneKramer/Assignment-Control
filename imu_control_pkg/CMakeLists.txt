@@ -8,6 +8,7 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(controller_interface REQUIRED)
+find_package(nav_msgs REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(realtime_tools REQUIRED)
@@ -16,10 +17,12 @@ find_package(sensor_msgs REQUIRED)
 # --- Create plugin library ---
 add_library(imu_broadcaster SHARED
   src/ImuBroadcaster.cpp
+  src/ImuOdometry.cpp
 )
 target_include_directories(imu_broadcaster PRIVATE include)
 ament_target_dependencies(imu_broadcaster
   controller_interface
+  nav_msgs
   pluginlib
   rclcpp
   realtime_tools

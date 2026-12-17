@@ -13,6 +13,11 @@ namespace {
 
 constexpr auto sensor_name_parameter = "sensor_name";
 constexpr auto frame_id_parameter = "frame_id";
+constexpr auto odom_frame_id_parameter = "odom_frame_id";
+constexpr auto calibration_samples_parameter = "calibration_samples";
+constexpr auto default_odom_frame_id = "odom";
+constexpr auto odom_topic_name = "~/odom";
+constexpr int default_calibration_samples = 10;  // sensor must be at rest for this many samples
 constexpr auto default_sensor_name = "imu_sensor";
 constexpr auto default_frame_id = "imu_link";
 constexpr auto topic_name = "~/imu";
@@ -34,6 +39,8 @@ controller_interface::CallbackReturn ImuBroadcaster::on_init() {
     try {
         auto_declare<std::string>(sensor_name_parameter, default_sensor_name);
         auto_declare<std::string>(frame_id_parameter, default_frame_id);
+        auto_declare<std::string>(odom_frame_id_parameter, default_odom_frame_id);
+        auto_declare<int>(calibration_samples_parameter, default_calibration_samples);
     } catch (const std::exception & error) {
         RCLCPP_ERROR(get_node()->get_logger(), "Cannot declare parameters: %s", error.what());
         return controller_interface::CallbackReturn::ERROR;
@@ -61,6 +68,8 @@ controller_interface::CallbackReturn ImuBroadcaster::on_configure(
     sensor_name_ = get_node()->get_parameter(sensor_name_parameter).as_string();
     frame_id_ = get_node()->get_parameter(frame_id_parameter).as_string();
 
+    odom_frame_id_ = get_node()->get_parameter(odom_frame_id_parameter).as_string();
+
     publisher_ = get_node()->create_publisher<sensor_msgs::msg::Imu>(
         topic_name, rclcpp::SystemDefaultsQoS());
     realtime_publisher_ =
@@ -73,6 +82,14 @@ controller_interface::CallbackReturn ImuBroadcaster::on_configure(
     message.angular_velocity_covariance[0] = unknown_covariance;
     message.linear_acceleration_covariance[0] = unknown_covariance;
 
+    odom_publisher_ = get_node()->create_publisher<nav_msgs::msg::Odometry>(
+        odom_topic_name, rclcpp::SystemDefaultsQoS());
+    realtime_odom_publisher_ =
+        std::make_shared<realtime_tools::RealtimePublisher<nav_msgs::msg::Odometry>>(
+            odom_publisher_);
+    realtime_odom_publisher_->msg_.header.frame_id = odom_frame_id_;
+    realtime_odom_publisher_->msg_.child_frame_id = frame_id_;
+
     RCLCPP_INFO(get_node()->get_logger(), "Broadcasting sensor '%s' as frame '%s'",
                 sensor_name_.c_str(), frame_id_.c_str());
     return controller_interface::CallbackReturn::SUCCESS;
@@ -82,6 +99,10 @@ controller_interface::CallbackReturn ImuBroadcaster::on_activate(
     const rclcpp_lifecycle::State & /*previous_state*/) {
     has_time_offset_ = false;
     last_esp32_time_s_ = -1.0;
+    const auto samples = get_node()->get_parameter(calibration_samples_parameter).as_int();
+    odometry_.reset(static_cast<std::size_t>(samples < 0 ? 0 : samples));
+    RCLCPP_INFO(get_node()->get_logger(),
+                "Odometry: keep the sensor still and flat for %ld samples", samples);
     return controller_interface::CallbackReturn::SUCCESS;
 }
 
@@ -93,6 +114,33 @@ rclcpp::Time ImuBroadcaster::to_ros_time(const rclcpp::Time & now, double esp32_
         has_time_offset_ = true;
     }
     return first_ros_time_ + rclcpp::Duration::from_seconds(esp32_time_s - first_esp32_time_s_);
+}
+
+// Integrates the new sample and publishes the pose and velocity (planar, yaw only).
+void ImuBroadcaster::publish_odometry(const rclcpp::Time & stamp) {
+    const bool was_calibrated = odometry_.is_calibrated();
+    odometry_.update(state_interfaces_[linear_acceleration_index].get_value(),
+                     state_interfaces_[linear_acceleration_index + 1].get_value(),
+                     state_interfaces_[angular_velocity_index + 2].get_value(),
+                     state_interfaces_[timestamp_index].get_value());
+    if (!was_calibrated) {
+        return;
+    }
+    const auto & state = odometry_.state();
+    RCLCPP_DEBUG(get_node()->get_logger(), "Odometry x=%.4f y=%.4f yaw=%.4f vx=%.4f vy=%.4f",
+                 state.x, state.y, state.yaw, state.vx, state.vy);
+    if (realtime_odom_publisher_ && realtime_odom_publisher_->trylock()) {
+        auto & message = realtime_odom_publisher_->msg_;
+        message.header.stamp = stamp;
+        message.pose.pose.position.x = state.x;
+        message.pose.pose.position.y = state.y;
+        message.pose.pose.orientation.z = std::sin(state.yaw / 2.0);
+        message.pose.pose.orientation.w = std::cos(state.yaw / 2.0);
+        message.twist.twist.linear.x = state.vx;
+        message.twist.twist.linear.y = state.vy;
+        message.twist.twist.angular.z = state.yaw_rate;
+        realtime_odom_publisher_->unlockAndPublish();
+    }
 }
 
 controller_interface::return_type ImuBroadcaster::update(
@@ -116,6 +164,7 @@ controller_interface::return_type ImuBroadcaster::update(
         message.linear_acceleration.z =
             state_interfaces_[linear_acceleration_index + 2].get_value();
         realtime_publisher_->unlockAndPublish();
+        publish_odometry(message.header.stamp);
     }
     return controller_interface::return_type::OK;
 }

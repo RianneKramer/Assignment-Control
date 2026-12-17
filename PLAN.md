@@ -200,6 +200,13 @@ compiled.
    'imu_sensor/orientation.x' is not available"); our plugin exports no orientation [A1]. Replaced
    by a message-by-message comparison with the raw ESP32 lines (T6 below).
 
+8. **Odometry. DONE (builds, not run on hardware).** `ImuOdometry` (no ROS) integrates each new sample
+   like the dummy plugin: yaw += gyro_z*dt, v += a*dt, pos += v*dt (planar, dt from the ESP32
+   timestamp). The first `calibration_samples` (default 10, sensor still and flat) give the bias
+   for ax, ay, gz, which also removes gravity. `ImuBroadcaster` publishes `nav_msgs/Odometry` on
+   `~/odom` (`odom_frame_id` param, child frame = `frame_id`). Dead reckoning with an MPU6050
+   drifts fast; expect it to be rough. Still to test on the ESP32.
+
 ## 8. Test plan (feeds the "test documentation" deliverable)
 
 All tests were run by hand on the real ESP32 (no unit tests, A10). Raw-line comparison: a small tap
