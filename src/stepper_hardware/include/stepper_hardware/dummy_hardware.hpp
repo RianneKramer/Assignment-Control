@@ -1,7 +1,6 @@
 #ifndef STEPPER_HARDWARE__DUMMY_HARDWARE_HPP_
 #define STEPPER_HARDWARE__DUMMY_HARDWARE_HPP_
 
-#include <string>
 #include <vector>
 
 #include "hardware_interface/system_interface.hpp"
