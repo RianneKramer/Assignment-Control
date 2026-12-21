@@ -1,11 +1,11 @@
-<library path="stepper_hardware">
-  <class name="stepper_hardware/DummyHardware"
-         type="stepper_hardware::DummyHardware"
+<library path="stepper_hardware_pkg">
+  <class name="stepper_hardware_pkg/DummyHardware"
+         type="stepper_hardware_pkg::DummyHardware"
          base_class_type="hardware_interface::SystemInterface">
     <description>Dummy stepper met lineaire velocity-trajectory</description>
   </class>
-  <class name="stepper_hardware/PhidgetPositionHardware"
-       type="stepper_hardware::PhidgetPositionHardware"
+  <class name="stepper_hardware_pkg/PhidgetPositionHardware"
+       type="stepper_hardware_pkg::PhidgetPositionHardware"
        base_class_type="hardware_interface::SystemInterface">
   <description>Stepper via Phidget positie-regeling</description>
 </class>

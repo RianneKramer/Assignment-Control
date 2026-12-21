@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.8)
-project(stepper_hardware)
+project(stepper_hardware_pkg)
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
@@ -18,30 +18,28 @@ if(NOT PHIDGET22_INCLUDE_DIR OR NOT PHIDGET22_LIBRARY)
   message(FATAL_ERROR "Phidget22 niet gevonden. Installeer de Phidget22 development files.")
 endif()
 
-add_library(stepper_hardware SHARED
+add_library(stepper_hardware_pkg SHARED
         src/dummy_hardware.cpp
-        ../src/stepper_hardware/src/stepper_channel.cpp
-        ../src/stepper_hardware/src/phidget_position_hardware.cpp
 )
 
-add_executable(open_channel_test ../src/stepper_hardware/src/open_channel_test.cpp)
-target_link_libraries(open_channel_test stepper_hardware)
+add_executable(open_channel_test ../src/stepper_hardware_pkg/src/open_channel_test.cpp)
+target_link_libraries(open_channel_test stepper_hardware_pkg)
 install(TARGETS open_channel_test DESTINATION lib/${PROJECT_NAME})
 
-target_compile_features(stepper_hardware PUBLIC cxx_std_17)
-target_include_directories(stepper_hardware PUBLIC
+target_compile_features(stepper_hardware_pkg PUBLIC cxx_std_17)
+target_include_directories(stepper_hardware_pkg PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
   ${PHIDGET22_INCLUDE_DIR})
 
-target_link_libraries(stepper_hardware PUBLIC ${PHIDGET22_LIBRARY})
-ament_target_dependencies(stepper_hardware PUBLIC
+target_link_libraries(stepper_hardware_pkg PUBLIC ${PHIDGET22_LIBRARY})
+ament_target_dependencies(stepper_hardware_pkg PUBLIC
   hardware_interface pluginlib rclcpp rclcpp_lifecycle)
 
 pluginlib_export_plugin_description_file(hardware_interface stepper_hardware_plugins.xml)
 
-install(DIRECTORY ../src/stepper_hardware/include DESTINATION ../src/stepper_hardware/include)
-install(TARGETS stepper_hardware
+install(DIRECTORY include/ DESTINATION include)
+install(TARGETS stepper_hardware_pkg
   EXPORT export_stepper_hardware
   ARCHIVE DESTINATION lib LIBRARY DESTINATION lib RUNTIME DESTINATION bin)
 
