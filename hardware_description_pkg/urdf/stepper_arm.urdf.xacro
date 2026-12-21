@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="stepper_arm">
+
+  <xacro:arg name="hw_plugin" default="stepper_hardware/DummyHardware"/>
+  <xacro:arg name="command_interface" default="position"/>
+  <xacro:arg name="speed" default="1.0"/>
+  <xacro:arg name="hub_serial" default="781050"/>
+  <xacro:arg name="hub_port" default="0"/>
+  <xacro:arg name="channel" default="0"/>
+
+  <link name="base_link"/>
+  <link name="arm_link"/>
+
+  <joint name="joint1" type="continuous">
+    <parent link="base_link"/>
+    <child link="arm_link"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="1.0" velocity="1.57"/>
+  </joint>
+
+  <ros2_control name="StepperSystem" type="system">
+    <hardware>
+      <plugin>$(arg hw_plugin)</plugin>
+
+      <!-- Phidget parameters -->
+      <param name="hub_serial">$(arg hub_serial)</param>
+      <param name="hub_port">$(arg hub_port)</param>
+      <param name="channel">$(arg channel)</param>
+      <param name="velocity_limit">1.57</param>
+      <param name="velocity_deadband">0.03</param>
+      <param name="acceleration">3.14</param>
+      <param name="move_current">0.35</param>
+      <param name="hold_current">0.10</param>
+      <param name="failsafe_ms">1000</param>
+      <param name="speed">$(arg speed)</param>
+    </hardware>
+
+    <joint name="joint1">
+      <command_interface name="$(arg command_interface)"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+</robot>

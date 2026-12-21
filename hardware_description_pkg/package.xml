@@ -1,11 +1,11 @@
 <?xml version="1.0"?>
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
-  <name>hardware_description_pkg</name>
+  <name>stepper_bringup</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
-  <maintainer email="715731@student.inholland.nl">rianne</maintainer>
-  <license>TODO: License declaration</license>
+  <description>Launch and config for stepper</description>
+  <maintainer email="emilia.2003@hotmail.com">sara</maintainer>
+  <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
@@ -16,6 +16,15 @@
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>imu_hardware_interface_pkg</exec_depend>
   <exec_depend>imu_control_pkg</exec_depend>
+
+  <exec_depend>stepper_hardware</exec_depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>joint_state_broadcaster</exec_depend>
+  <exec_depend>stepper_controllers</exec_depend>
+  <exec_depend>forward_command_controller</exec_depend>
+  <exec_depend>joint_trajectory_controller</exec_depend>
+  <exec_depend>xacro</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
