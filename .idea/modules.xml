@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/Control_Assignment.iml" filepath="$PROJECT_DIR$/.idea/Control_Assignment.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/hardware_description_pkg.iml" filepath="$PROJECT_DIR$/.idea/hardware_description_pkg.iml" />
     </modules>
   </component>
 </project>

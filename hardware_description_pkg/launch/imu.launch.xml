@@ -4,7 +4,7 @@
   <arg name="baud_rate" default="115200"/>
 
   <let name="robot_description"
-       value="$(command 'xacro $(find-pkg-share hardware_description_pkg)/urdf/stepper_arm.urdf.xacro serial_port:=$(var serial_port) baud_rate:=$(var baud_rate)')"/>
+       value="$(command 'xacro $(find-pkg-share hardware_description_pkg)/urdf/imu_sensor.urdf.xacro serial_port:=$(var serial_port) baud_rate:=$(var baud_rate)')"/>
 
   <node pkg="robot_state_publisher" exec="robot_state_publisher">
     <param name="robot_description" value="$(var robot_description)" type="str"/>
