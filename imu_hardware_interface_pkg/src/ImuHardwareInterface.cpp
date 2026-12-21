@@ -3,6 +3,7 @@
 #include <chrono>
 #include <cstddef>
 #include <exception>
+#include <limits>
 
 #include "pluginlib/class_list_macros.hpp"
 
@@ -85,6 +86,8 @@ hardware_interface::CallbackReturn ImuHardwareInterface::on_activate(
     serial_port_.flush_input();
     parser_ = ImuLineParser();
     reported_dropped_lines_ = 0;
+    // NaN = no sample yet, so the broadcaster does not take the initial zeros as a measurement.
+    state_values_[timestamp_index] = std::numeric_limits<double>::quiet_NaN();
     last_sample_time_ = std::chrono::steady_clock::now();
     return hardware_interface::CallbackReturn::SUCCESS;
 }
