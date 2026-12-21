@@ -12,5 +12,3 @@ This is the imu code that is run on the ESP32. It is build with Arduino/Platform
 - **Status lines:** the firmware also prints plain text lines (`MPU6500 not found`, `Sensor read failed`, `Not calibrated, send 'c' to calibrate`, calibration messages). These do not have seven numbers, so the ROS2 hardware plugin drops them and counts them as invalid lines.
 - **Calibration:** put the board flat and still with Z up and send the character `c` over the serial port (for example with a serial terminal). It averages 1000 samples, rejects the calibration if the board moved or is not flat, and stores the offsets in flash (`Preferences`), so it survives a reset. Gravity is kept on Z.
   Do this while the ROS2 plugin is not running, because only one program should read the port at a time. The plugin never writes to the port.
-
-If the line format in `imu_main.cpp` changes, update `ImuLineParser` (and the assumptions A3/A4 in `PLAN.md`) to match.

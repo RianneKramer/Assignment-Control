@@ -14,6 +14,9 @@ controller_manager:
     joint_trajectory_controller:
       type: joint_trajectory_controller/JointTrajectoryController
 
+    imu_broadcaster:
+      type: imu_control_pkg/ImuBroadcaster
+
 forward_position_controller:
   ros__parameters:
     joints:
@@ -37,3 +40,8 @@ joint_trajectory_controller:
       joint1:
         trajectory: 0.05
         goal: 0.03
+
+imu_broadcaster:
+  ros__parameters:
+    sensor_name: imu_sensor
+    frame_id: imu_link
