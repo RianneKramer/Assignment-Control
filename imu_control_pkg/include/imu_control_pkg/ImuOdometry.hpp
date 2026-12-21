@@ -19,8 +19,9 @@ struct OdometryState {
 
 class ImuOdometry {
 public:
-    // Restart: forget the state and the bias, calibrate on the next calibration_samples samples.
-    void reset(std::size_t calibration_samples);
+    // Restart: forget the state and the bias, ignore the next settle_samples samples (readings still
+    // shift right after startup), then calibrate on the calibration_samples after those.
+    void reset(std::size_t calibration_samples, std::size_t settle_samples = 0);
 
     // Feed one sample (body frame accel in m/s^2, gyro z in rad/s, sample time in s).
     // Returns true when the state was updated (false while calibrating or for the first sample).
@@ -33,6 +34,7 @@ private:
     OdometryState state_;
     std::size_t calibration_samples_ = 0;
     std::size_t calibration_count_ = 0;
+    std::size_t settle_remaining_ = 0;
     double bias_accel_x_ = 0.0;
     double bias_accel_y_ = 0.0;
     double bias_gyro_z_ = 0.0;

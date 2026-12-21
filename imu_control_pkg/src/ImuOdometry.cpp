@@ -4,13 +4,14 @@
 
 namespace imucontrol {
 
-void ImuOdometry::reset(std::size_t calibration_samples) {
+void ImuOdometry::reset(std::size_t calibration_samples, std::size_t settle_samples) {
     *this = ImuOdometry();
     calibration_samples_ = calibration_samples;
+    settle_remaining_ = settle_samples;
 }
 
 bool ImuOdometry::is_calibrated() const {
-    return calibration_count_ >= calibration_samples_;
+    return settle_remaining_ == 0 && calibration_count_ >= calibration_samples_;
 }
 
 const OdometryState & ImuOdometry::state() const {
@@ -18,6 +19,10 @@ const OdometryState & ImuOdometry::state() const {
 }
 
 bool ImuOdometry::update(double accel_x, double accel_y, double gyro_z, double time_s) {
+    if (settle_remaining_ > 0) {
+        --settle_remaining_;
+        return false;
+    }
     if (!is_calibrated()) {
         // Running mean of the samples taken at rest.
         ++calibration_count_;

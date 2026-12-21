@@ -15,9 +15,11 @@ constexpr auto sensor_name_parameter = "sensor_name";
 constexpr auto frame_id_parameter = "frame_id";
 constexpr auto odom_frame_id_parameter = "odom_frame_id";
 constexpr auto calibration_samples_parameter = "calibration_samples";
+constexpr auto settle_samples_parameter = "settle_samples";
 constexpr auto default_odom_frame_id = "odom";
 constexpr auto odom_topic_name = "~/odom";
 constexpr int default_calibration_samples = 10;  // sensor must be at rest for this many samples
+constexpr int default_settle_samples = 20;  // ignored before calibration, 10 s at 2 Hz
 constexpr auto default_sensor_name = "imu_sensor";
 constexpr auto default_frame_id = "imu_link";
 constexpr auto topic_name = "~/imu";
@@ -41,6 +43,7 @@ controller_interface::CallbackReturn ImuBroadcaster::on_init() {
         auto_declare<std::string>(frame_id_parameter, default_frame_id);
         auto_declare<std::string>(odom_frame_id_parameter, default_odom_frame_id);
         auto_declare<int>(calibration_samples_parameter, default_calibration_samples);
+        auto_declare<int>(settle_samples_parameter, default_settle_samples);
     } catch (const std::exception & error) {
         RCLCPP_ERROR(get_node()->get_logger(), "Cannot declare parameters: %s", error.what());
         return controller_interface::CallbackReturn::ERROR;
@@ -100,9 +103,11 @@ controller_interface::CallbackReturn ImuBroadcaster::on_activate(
     has_time_offset_ = false;
     last_esp32_time_s_ = -1.0;
     const auto samples = get_node()->get_parameter(calibration_samples_parameter).as_int();
-    odometry_.reset(static_cast<std::size_t>(samples < 0 ? 0 : samples));
+    const auto settle = get_node()->get_parameter(settle_samples_parameter).as_int();
+    odometry_.reset(static_cast<std::size_t>(samples < 0 ? 0 : samples),
+                    static_cast<std::size_t>(settle < 0 ? 0 : settle));
     RCLCPP_INFO(get_node()->get_logger(),
-                "Odometry: keep the sensor still and flat for %ld samples", samples);
+                "Odometry: keep the sensor still and flat for %ld samples", samples + settle);
     return controller_interface::CallbackReturn::SUCCESS;
 }
 
