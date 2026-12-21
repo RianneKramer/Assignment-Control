@@ -1,4 +1,4 @@
-#include "stepper_hardware/dummy_hardware.hpp"
+#include "../include/stepper_hardware_pkg/dummy_hardware.hpp"
 #include <cmath>
 #include "hardware_interface/types/hardware_component_interface_params.hpp"
 #include "pluginlib/class_list_macros.hpp"

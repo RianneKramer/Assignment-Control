@@ -1,14 +1,14 @@
 <launch>
-  <arg name="hw_plugin" default="stepper_hardware/DummyHardware"/>
+  <arg name="hw_plugin" default="stepper_hardware_pkg/DummyHardware"/>
   <arg name="speed" default="1.0"/>
 
   <node pkg="robot_state_publisher" exec="robot_state_publisher">
     <param name="robot_description"
-           value="$(command 'xacro $(find-pkg-share stepper_bringup)/urdf/stepper_arm.urdf.xacro hw_plugin:=$(var hw_plugin) speed:=$(var speed)')"/>
+           value="$(command 'xacro $(find-pkg-share hardware_description_pkg)/urdf/stepper_arm.urdf.xacro hw_plugin:=$(var hw_plugin) speed:=$(var speed)')"/>
   </node>
 
   <node pkg="controller_manager" exec="ros2_control_node" output="both">
-    <param from="$(find-pkg-share stepper_bringup)/config/controllers.yaml"/>
+    <param from="$(find-pkg-share hardware_description_pkg)/config/controllers.yaml"/>
     <remap from="~/robot_description" to="/robot_description"/>
   </node>
 

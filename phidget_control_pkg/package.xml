@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
-  <name>phidget_control</name>
+  <name>phidget_control_pkg</name>
   <version>0.0.0</version>
   <description>ROS 2 hardware plugins for Phidget stepper position and velocity control</description>
   <maintainer email="plofpannekoek69@gmail.com">root</maintainer>

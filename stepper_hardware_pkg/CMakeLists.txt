@@ -22,10 +22,6 @@ add_library(stepper_hardware_pkg SHARED
         src/dummy_hardware.cpp
 )
 
-add_executable(open_channel_test ../src/stepper_hardware_pkg/src/open_channel_test.cpp)
-target_link_libraries(open_channel_test stepper_hardware_pkg)
-install(TARGETS open_channel_test DESTINATION lib/${PROJECT_NAME})
-
 target_compile_features(stepper_hardware_pkg PUBLIC cxx_std_17)
 target_include_directories(stepper_hardware_pkg PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
