@@ -18,9 +18,9 @@ if(NOT PHIDGET22_INCLUDE_DIR OR NOT PHIDGET22_LIBRARY)
 endif()
 
 add_library(phidget_control SHARED
-  src/stepper_channel.cpp
-  src/phidget_position_hardware.cpp
-  src/phidget_velocity_hardware.cpp
+        src/stepper_channel.cpp
+        src/phidget_position_hardware.cpp
+        src/phidget_velocity_hardware.cpp
 )
 
 target_compile_features(phidget_control PUBLIC cxx_std_17)
@@ -40,7 +40,7 @@ add_executable(open_channel_test src/open_channel_test.cpp)
 target_link_libraries(open_channel_test phidget_control)
 install(TARGETS open_channel_test DESTINATION lib/${PROJECT_NAME})
 
-install(DIRECTORY include/ DESTINATION include)
+install(DIRECTORY include DESTINATION include)
 install(DIRECTORY config launch DESTINATION share/${PROJECT_NAME})
 install(TARGETS phidget_control
   EXPORT export_phidget_control
