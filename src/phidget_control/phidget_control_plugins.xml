@@ -1,0 +1,12 @@
+<library path="phidget_control">
+  <class name="phidget_control/PhidgetPositionHardware"
+         type="phidget_control::PhidgetPositionHardware"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>Phidget stepper hardware using position control</description>
+  </class>
+  <class name="phidget_control/PhidgetVelocityHardware"
+         type="phidget_control::PhidgetVelocityHardware"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>Phidget stepper hardware using velocity control</description>
+  </class>
+</library>
