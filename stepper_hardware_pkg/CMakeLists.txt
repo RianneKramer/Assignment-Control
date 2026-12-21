@@ -19,12 +19,12 @@ if(NOT PHIDGET22_INCLUDE_DIR OR NOT PHIDGET22_LIBRARY)
 endif()
 
 add_library(stepper_hardware SHARED
-  src/dummy_hardware.cpp
-  src/stepper_channel.cpp 
-  src/phidget_position_hardware.cpp
+        src/dummy_hardware.cpp
+        ../src/stepper_hardware/src/stepper_channel.cpp
+        ../src/stepper_hardware/src/phidget_position_hardware.cpp
 )
 
-add_executable(open_channel_test src/open_channel_test.cpp)
+add_executable(open_channel_test ../src/stepper_hardware/src/open_channel_test.cpp)
 target_link_libraries(open_channel_test stepper_hardware)
 install(TARGETS open_channel_test DESTINATION lib/${PROJECT_NAME})
 
@@ -40,7 +40,7 @@ ament_target_dependencies(stepper_hardware PUBLIC
 
 pluginlib_export_plugin_description_file(hardware_interface stepper_hardware_plugins.xml)
 
-install(DIRECTORY include/ DESTINATION include)
+install(DIRECTORY ../src/stepper_hardware/include DESTINATION ../src/stepper_hardware/include)
 install(TARGETS stepper_hardware
   EXPORT export_stepper_hardware
   ARCHIVE DESTINATION lib LIBRARY DESTINATION lib RUNTIME DESTINATION bin)

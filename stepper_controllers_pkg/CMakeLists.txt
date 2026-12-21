@@ -18,10 +18,10 @@ find_package(rclcpp_action REQUIRED)
 
 # gegenereerde parameter-bibliotheek (maakt een eigen target aan)
 generate_parameter_library(simple_position_controller_parameters
-  src/simple_position_controller_parameters.yaml)
+        src/simple_position_controller_parameters.yaml)
 
 add_library(stepper_controllers SHARED
-  src/simple_position_controller.cpp
+        src/simple_position_controller.cpp
 )
 
 target_compile_features(stepper_controllers PUBLIC cxx_std_17)
@@ -34,7 +34,7 @@ target_link_libraries(stepper_controllers PUBLIC simple_position_controller_para
 
 pluginlib_export_plugin_description_file(controller_interface stepper_controllers_plugins.xml)
 
-install(DIRECTORY include/ DESTINATION include)
+install(DIRECTORY include DESTINATION include)
 install(TARGETS stepper_controllers simple_position_controller_parameters
   EXPORT export_stepper_controllers
   ARCHIVE DESTINATION lib LIBRARY DESTINATION lib RUNTIME DESTINATION bin)
