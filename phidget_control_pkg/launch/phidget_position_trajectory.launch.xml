@@ -5,11 +5,11 @@
 
   <node pkg="robot_state_publisher" exec="robot_state_publisher">
     <param name="robot_description"
-           value="$(command 'xacro $(find-pkg-share stepper_bringup)/urdf/stepper_arm.urdf.xacro hw_plugin:=phidget_control/PhidgetPositionHardware command_interface:=position hub_serial:=$(var hub_serial) hub_port:=$(var hub_port) channel:=$(var channel)')"/>
+           value="$(command 'xacro $(find-pkg-share hardware_description_pkg)/urdf/stepper_arm.urdf.xacro hw_plugin:=phidget_control_pkg/PhidgetPositionHardware command_interface:=position hub_serial:=$(var hub_serial) hub_port:=$(var hub_port) channel:=$(var channel)')"/>
   </node>
 
   <node pkg="controller_manager" exec="ros2_control_node" output="both">
-    <param from="$(find-pkg-share phidget_control)/config/controllers_position.yaml"/>
+    <param from="$(find-pkg-share phidget_control_pkg)/config/controllers_position.yaml"/>
     <remap from="~/robot_description" to="/robot_description"/>
   </node>
 

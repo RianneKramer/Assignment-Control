@@ -1,0 +1,7 @@
+<library path="stepper_controllers_pkg">
+  <class name="stepper_controllers_pkg/SimplePositionController"
+         type="stepper_controllers_pkg::SimplePositionController"
+         base_class_type="controller_interface::ControllerInterface">
+    <description>Simple position controller met action server</description>
+  </class>
+</library>
