@@ -40,7 +40,7 @@ ros2 launch phidget_control_pkg phidget_velocity_trajectory.launch.xml
 The IMU sensor does not get launched with the rest of the project, but can be started alongside of it. The ESP32 code for the sensor is in the `ext` directory. Upload this to your ESP32, do not forget to check the pins if they correspond with your development board.
 
 To run the code make sure the IMU sensor is connected, check the port it's on (`ls /dev/tty*`) and launch the code.
-```
+```bash
 ros2 launch hardware_description_pkg imu.launch.xml
 ```
 From this point you can check the topics it broadcasts to: `/imu_broadcaster/imu` and `/imu_broadcaster/odom`
